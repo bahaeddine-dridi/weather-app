@@ -1,0 +1,115 @@
+<div *ngIf="current" class="current-weather-container relative overflow-hidden">
+  <!-- Weather Background Animation -->
+  <div class="weather-background" [ngClass]="getWeatherBackground(current.condition.text)"></div>
+  
+  <!-- Content -->
+  <div class="relative z-10 px-6 py-8 animate-fade-in">
+    <!-- Location -->
+    <div class="text-center mb-6">
+      <div class="flex items-center justify-center mb-2">
+        <svg class="w-5 h-5 text-white/80 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+        </svg>
+        <h2 class="text-2xl font-semibold text-white">{{ locationName }}</h2>
+      </div>
+      <p class="text-white/70 text-sm">{{ current.condition.text }}</p>
+    </div>
+
+    <!-- Main Temperature Display -->
+    <div class="text-center mb-8">
+      <div class="flex items-start justify-center mb-4">
+        <span class="text-8xl font-light text-white animate-float">
+          {{ getWeatherEmoji(current.condition.text) }}
+        </span>
+      </div>
+      
+      <div class="mb-3">
+        <span class="text-7xl md:text-8xl font-thin text-white tracking-tight">
+          {{ getTemperature() | temperature:temperatureUnit:false }}
+        </span>
+      </div>
+      
+      <!-- Min/Max Temperature -->
+      <div *ngIf="minTemp !== undefined && maxTemp !== undefined" class="flex items-center justify-center gap-4 text-white/80">
+        <div class="flex items-center">
+          <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path>
+          </svg>
+          <span class="text-lg">{{ temperatureUnit === 'C' ? maxTemp : (maxTemp * 9/5 + 32) | temperature:temperatureUnit }}</span>
+        </div>
+        <div class="w-px h-6 bg-white/30"></div>
+        <div class="flex items-center">
+          <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+          </svg>
+          <span class="text-lg">{{ temperatureUnit === 'C' ? minTemp : (minTemp * 9/5 + 32) | temperature:temperatureUnit }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Additional Info Cards -->
+    <div class="grid grid-cols-2 gap-3">
+      <!-- Feels Like -->
+      <div class="glass rounded-xl p-4">
+        <div class="flex items-center mb-2">
+          <svg class="w-4 h-4 text-white/60 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"></path>
+          </svg>
+          <span class="text-white/60 text-xs uppercase tracking-wide">Feels Like</span>
+        </div>
+        <p class="text-white text-2xl font-light">{{ getFeelsLike() | temperature:temperatureUnit }}</p>
+      </div>
+
+      <!-- Humidity -->
+      <div class="glass rounded-xl p-4">
+        <div class="flex items-center mb-2">
+          <svg class="w-4 h-4 text-white/60 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+          </svg>
+          <span class="text-white/60 text-xs uppercase tracking-wide">Humidity</span>
+        </div>
+        <p class="text-white text-2xl font-light">{{ current.humidity }}%</p>
+      </div>
+
+      <!-- Wind Speed -->
+      <div class="glass rounded-xl p-4">
+        <div class="flex items-center mb-2">
+          <svg class="w-4 h-4 text-white/60 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+          </svg>
+          <span class="text-white/60 text-xs uppercase tracking-wide">Wind</span>
+        </div>
+        <p class="text-white text-2xl font-light">{{ current.wind_kph | number:'1.0-0' }} <span class="text-sm">km/h</span></p>
+        <p class="text-white/50 text-xs mt-1">{{ current.wind_dir }}</p>
+      </div>
+
+      <!-- Pressure -->
+      <div class="glass rounded-xl p-4">
+        <div class="flex items-center mb-2">
+          <svg class="w-4 h-4 text-white/60 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+          </svg>
+          <span class="text-white/60 text-xs uppercase tracking-wide">Pressure</span>
+        </div>
+        <p class="text-white text-2xl font-light">{{ current.pressure_mb | number:'1.0-0' }} <span class="text-sm">hPa</span></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Loading State -->
+<div *ngIf="!current" class="current-weather-container">
+  <div class="px-6 py-8">
+    <div class="animate-pulse">
+      <div class="h-8 bg-white/20 rounded w-48 mx-auto mb-4"></div>
+      <div class="h-32 bg-white/20 rounded w-32 mx-auto mb-8"></div>
+      <div class="grid grid-cols-2 gap-3">
+        <div class="h-24 bg-white/20 rounded-xl"></div>
+        <div class="h-24 bg-white/20 rounded-xl"></div>
+        <div class="h-24 bg-white/20 rounded-xl"></div>
+        <div class="h-24 bg-white/20 rounded-xl"></div>
+      </div>
+    </div>
+  </div>
+</div>

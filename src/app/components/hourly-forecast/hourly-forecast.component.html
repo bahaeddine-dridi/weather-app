@@ -1,0 +1,54 @@
+<div class="hourly-forecast-container">
+  <div class="mb-4 px-6">
+    <h3 class="text-white/80 text-sm uppercase tracking-wide font-medium flex items-center">
+      <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+      </svg>
+      Hourly Forecast
+    </h3>
+  </div>
+
+  <div class="hourly-scroll-container px-6 pb-4">
+    <div class="hourly-scroll">
+      <div 
+        *ngFor="let hour of displayHours; let i = index"
+        class="hourly-item glass rounded-2xl p-4 animate-fade-in"
+        [style.animation-delay]="i * 0.05 + 's'"
+      >
+        <!-- Time -->
+        <p class="text-white/70 text-sm mb-3 text-center">
+          {{ hour.time | weatherTime:'hour' }}
+        </p>
+
+        <!-- Weather Icon -->
+        <div class="text-4xl mb-3 text-center">
+          {{ getWeatherEmoji(hour.condition.text) }}
+        </div>
+
+        <!-- Temperature -->
+        <p class="text-white text-lg font-medium text-center mb-2">
+          {{ getTemperature(hour) | temperature:temperatureUnit }}
+        </p>
+
+        <!-- Precipitation -->
+        <div *ngIf="hour.precip_mm > 0" class="flex items-center justify-center">
+          <svg class="w-3 h-3 text-blue-300 mr-1" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v3.586L7.707 9.293a1 1 0 00-1.414 1.414l3 3a1 1 0 001.414 0l3-3a1 1 0 00-1.414-1.414L11 10.586V7z" clip-rule="evenodd"></path>
+          </svg>
+          <span class="text-blue-300 text-xs">{{ hour.precip_mm }}mm</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Loading State -->
+<div *ngIf="hourlyData.length === 0" class="px-6">
+  <div class="hourly-scroll">
+    <div *ngFor="let i of [1,2,3,4,5,6,7,8]" class="hourly-item glass rounded-2xl p-4 animate-pulse">
+      <div class="h-4 bg-white/20 rounded w-12 mx-auto mb-3"></div>
+      <div class="h-10 bg-white/20 rounded w-10 mx-auto mb-3"></div>
+      <div class="h-6 bg-white/20 rounded w-16 mx-auto"></div>
+    </div>
+  </div>
+</div>
